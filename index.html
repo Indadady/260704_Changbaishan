@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <!-- 🚨 Google Analytics (GA4) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-JLH9GD9SVR"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-JLH9GD9SVR');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[투어메이커] 양양출발 프리미엄 백두산(서파+북파) 4박 5일 단독투어</title>
+    
+    <!-- SEO & Open Graph -->
+    <meta name="description" content="양양출발 프리미엄 백두산 4박 5일 단독 투어 (서파+북파+용정 탐방) 스마트 가이드북">
+    <meta property="og:title" content="[초대장] 백두산 프리미엄 4박 5일 투어">
+    <meta property="og:description" content="고객님을 위한 4박 5일 맞춤형 스마트 가이드북입니다. 양양 출발 스케줄과 상세 일정을 확인하세요!">
+    <meta property="og:image" content="https://cdn.pharmnews.com/news/photo/202309/230149_102961_1716.jpg">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Leaflet CSS (Map) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Nanum+Myeongjo:wght@700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        .hero-bg { 
+            background: linear-gradient(rgba(0, 30, 60, 0.4), rgba(0, 0, 0, 0.7)), url('https://cdn.pharmnews.com/news/photo/202309/230149_102959_1635.jpg'); 
+            background-size: cover; background-position: center; background-attachment: fixed;
+        }
+        @media (max-width: 768px){ .hero-bg { background-attachment: scroll; } }
+        #map { height: 500px; width: 100%; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); z-index: 10; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        /* Map Animations */
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .leaflet-tooltip { font-weight: bold; font-family: 'Noto Sans KR', sans-serif; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border: none; }
+        
+        /* Common Animations */
+        .animate-fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        section { scroll-margin-top: 80px; }
+        
+        /* Timeline */
+        .timeline-dot { position: absolute; left: -25px; top: 4px; width: 16px; height: 16px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 2px var(--tw-ring-color); background-color: var(--tw-bg-color); }
+
+        /* Widget Scroller */
+        .weather-scroll { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 1rem; gap: 1rem; }
+        .weather-item { scroll-snap-align: start; min-width: 120px; }
+
+        /* Custom Scrollbar for PC */
+        .custom-scrollbar::-webkit-scrollbar { height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f8fafc; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* 🖨️ Print Styles (투어메이커 표준 A4 양식 - 결재서류용) */
+        @media print {
+            @page { size: A4 portrait; margin: 12mm 10mm; } 
+            body { background-color: #ffffff !important; font-size: 10pt; color: #1e293b !important; }
+            a[href]:after { content: none !important; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            
+            .print-hidden, .print\:hidden { display: none !important; }
+            #print-area { display: block !important; width: 100%; color: #1e293b; font-family: 'Noto Sans KR', sans-serif; }
+            
+            .print-page-container { width: 100%; margin: 0; padding: 0; }
+            
+            .print-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #004098; padding-bottom: 8px; margin-bottom: 15px; }
+            .print-header .logo img { height: 32px; object-fit: contain; }
+            .print-header .doc-info { text-align: right; font-size: 11px; color: #475569; }
+            
+            .print-title-section { text-align: center; margin-bottom: 15px; }
+            .print-title-section h1 { font-size: 20px; font-weight: 700; color: #0f172a; letter-spacing: -0.5px; margin:0;}
+            
+            .print-overview-slim { display: flex; flex-direction: column; gap: 6px; background-color: #f8fafc; border: 1px solid #94a3b8; border-radius: 6px; padding: 10px 14px; margin-bottom: 15px; font-size: 12.5px; }
+            .print-overview-row { display: flex; gap: 24px; }
+            .print-overview-item { display: flex; gap: 8px; align-items: flex-start; }
+            .print-overview-slim .label { font-weight: 700; color: #004098; white-space: nowrap; flex-shrink: 0; }
+            
+            /* 테이블 열 비율 고정 (11%, 75%, 14%) 및 공백 최소화 */
+            .print-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 12px; table-layout: fixed; border: 2px solid #1e293b; }
+            .print-table th, .print-table td { border: 1px solid #1e293b; padding: 6px 8px; vertical-align: top; page-break-inside: avoid; word-break: keep-all; }
+            .print-table th { background-color: #f8fafc !important; color: #1e293b; font-weight: 700; text-align: center; font-size: 12.5px; border-bottom: 2px solid #1e293b;}
+            
+            .print-col-date { width: 11%; text-align: center; font-weight: 700; vertical-align: middle; background-color: #f8fafc; }
+            .print-col-desc { width: 75%; }
+            .print-col-meal { width: 14%; text-align: center; vertical-align: middle; }
+            
+            .print-day-divider td { border-top: 2px solid #1e293b !important; }
+            
+            .print-time-flow { margin-bottom: 4px; font-weight: 500; font-size: 12px; }
+            .print-time-tag { display: inline-block; color: #004098; font-weight: 700; margin-right: 5px; width: 38px;}
+            .print-highlight { font-weight: 700; color: #004098; }
+            
+            .print-desc-list { list-style: none; margin: 4px 0 8px 0; padding-left: 5px; font-size: 12px; }
+            .print-desc-list li { position: relative; padding-left: 12px; margin-bottom: 3px; line-height: 1.4; }
+            .print-desc-list li::before { content: '■'; font-size: 8px; position: absolute; left: 0; top: 3px; color: #004098; }
+            
+            .print-hotel-divider { border: 0; border-top: 1px dashed #94a3b8; margin: 8px 0 6px 0; }
+            .print-hotel-info { font-size: 12px; color: #0f172a; font-weight:700;}
+            
+            .print-meal-wrapper { display: flex; flex-direction: column; gap: 8px; justify-content: center; height: 100%; text-align: left; padding-left: 5px; }
+            .print-meal-simple { display: flex; align-items: flex-start; line-height: 1.3; font-size: 12px;}
+            .print-meal-simple strong { color: #004098; margin-right: 4px; width: 16px; flex-shrink: 0; }
+            .print-meal-menu { display: flex; flex-direction: column; word-break: keep-all;}
+            .print-meal-sub { font-size: 10.5px; margin-top: 2px; color: #475569; }
+            
+            .print-remarks { font-size: 11px; color: #475569; text-align: right; font-weight: 500; margin-bottom: 10px; }
+            
+            .print-footer-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; align-items: center; }
+            .print-manager-info { text-align: left; border-left: 3px solid #004098; padding-left: 10px; }
+            .print-manager-info .names { color: #0f172a; font-weight: 700; font-size: 12.5px; }
+        }
+    </style>
+</head>
+<body class="antialiased pb-20 md:pb-0 print:pb-0 print:bg-white">
+
+    <!-- Web Content (Hidden on Print) -->
+    <div class="print:hidden">
+        
+        <!-- Header -->
+        <header class="bg-white/95 backdrop-blur-md shadow-md sticky top-0 z-50 transition-all duration-300 border-b-2 border-[#004098]">
+            <nav class="container mx-auto px-4 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3 shrink-0">
+                    <a href="http://tourmaker.kr" target="_blank">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgHfgIX70O5k6Anuo0UgALIdaG9jSga9auHu3uyz0uEirylGPAJnjN_qQbvEGMUvPqUQf_g9FMNUHRxlDcUBf4vZ3Mpy4TnA9WxbmzWYK11gt2zuy_Irl4wctNFjcjLyPo0GPXV792o_J7L9guRMuDfeC1gy7USwywjYbECZgzcsHybuGRRAXAnO1eNmP8/s320/logo.png" alt="Tourmaker" class="h-8">
+                    </a>
+                    <span id="d-day-badge" class="hidden text-white text-[10px] px-2 py-0.5 rounded-full font-bold"></span>
+                </div>
+                
+                <div class="flex-1 overflow-x-auto no-scrollbar ml-4 md:ml-8">
+                    <div class="flex items-center space-x-1 md:space-x-6 whitespace-nowrap pr-4">
+                        <a href="#home" class="px-3 py-2 text-sm font-bold text-slate-600 hover:text-blue-800 rounded-lg">홈</a>
+                        <a href="#highlights" class="px-3 py-2 text-sm font-bold text-[#004098] hover:bg-blue-50 rounded-lg"><i class="fa-solid fa-star mr-1"></i>핵심포인트</a>
+                        <a href="#video" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-blue-800 rounded-lg">명소영상</a>
+                        <a href="#flight" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-blue-800 rounded-lg">항공편</a>
+                        <a href="#widgets" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-blue-800 rounded-lg">현지정보</a>
+                        <a href="#map-section" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-blue-800 rounded-lg">동선지도</a>
+                        <a href="#schedule" class="px-3 py-2 text-sm font-bold text-[#004098] hover:bg-slate-50 rounded-lg"><i class="fa-solid fa-calendar-check mr-1"></i>상세일정</a>
+                        <a href="#accommodations" class="px-3 py-2 text-sm font-bold text-emerald-700 hover:bg-emerald-50 rounded-lg"><i class="fa-solid fa-bed mr-1"></i>호텔안내</a>
+                        <a href="#check" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-blue-800 rounded-lg">준비물&메모</a>
+                    </div>
+                </div>
+                <button onclick="shareLink()" class="shrink-0 p-2 text-slate-500 hover:text-[#004098] ml-2" title="일정표 공유하기"><i class="fa-solid fa-share-nodes text-xl"></i></button>
+            </nav>
+        </header>
+
+        <!-- Hero Section -->
+        <section id="home" class="hero-bg min-h-[65vh] flex items-center justify-center text-center px-4 relative">
+            <div class="animate-fade-in-up text-white w-full max-w-4xl flex flex-col items-center z-10">
+                <span class="bg-[#004098]/90 text-white px-6 py-2 rounded-full text-sm md:text-base font-bold mb-6 inline-block border border-white/20 shadow-lg tracking-widest">
+                    <i class="fa-solid fa-mountain-sun mr-2"></i>PREMIUM 투어
+                </span>
+                <h1 class="text-3xl md:text-5xl lg:text-6xl font-bold mb-4 drop-shadow-2xl font-[Nanum Myeongjo] leading-tight">
+                    민족의 영산, 백두산<br>
+                    <span class="text-blue-300 font-bold text-3xl md:text-5xl mt-2 inline-block">프리미엄 4박 5일 단독투어</span>
+                </h1>
+                <div class="bg-black/50 backdrop-blur-md inline-block px-8 py-4 rounded-3xl mt-4 border border-white/10 shadow-2xl">
+                    <p id="hero-status-text" class="text-lg md:text-xl text-slate-100 font-medium tracking-wide mb-1">
+                        서파+북파 더블 등정 및 용정 역사 탐방
+                    </p>
+                    <p class="text-lg text-blue-300 font-bold">2026.07.04(토) ~ 07.08(수) / 4박 5일</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Highlights Section -->
+        <section id="highlights" class="py-16 bg-white -mt-8 rounded-t-3xl relative z-20 shadow-[0_-5px_20px_rgba(0,0,0,0.1)]">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <span class="text-[#004098] font-black tracking-widest text-xs uppercase">TOUR HIGHLIGHTS</span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-slate-800 mt-2">프리미엄 투어 3가지 핵심 포인트</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                    <div class="bg-blue-50 p-8 rounded-3xl border border-blue-100 shadow-sm hover:shadow-lg transition-all duration-300 group text-center">
+                        <div class="w-20 h-20 mx-auto bg-white rounded-full flex items-center justify-center mb-6 shadow-md group-hover:scale-110 transition-transform text-[#004098] text-3xl">⛰️</div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-3">북파 & 서파 완벽 정복</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">차량을 타고 편안하게 오르는 장엄한 '북파'와 1,440계단을 오르며 탁 트인 전경을 마주하는 '서파'까지 천지의 두 가지 얼굴을 모두 경험합니다.</p>
+                    </div>
+
+                    <div class="bg-amber-50 p-8 rounded-3xl border border-amber-100 shadow-sm hover:shadow-lg transition-all duration-300 group text-center">
+                        <div class="w-20 h-20 mx-auto bg-white rounded-full flex items-center justify-center mb-6 shadow-md group-hover:scale-110 transition-transform text-amber-600 text-3xl">🇰🇷</div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-3">용정 항일 역사 탐방</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">윤동주 생가가 있는 명동촌, 민족의 기상이 서린 일송정, 15만원 탈취사건 기념비 등 간도 지역 독립운동의 가슴 벅찬 발자취를 따라갑니다.</p>
+                    </div>
+
+                    <div class="bg-emerald-50 p-8 rounded-3xl border border-emerald-100 shadow-sm hover:shadow-lg transition-all duration-300 group text-center">
+                        <div class="w-20 h-20 mx-auto bg-white rounded-full flex items-center justify-center mb-6 shadow-md group-hover:scale-110 transition-transform text-emerald-600 text-3xl">✨</div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-3">프리미엄 노옵션/노팁</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">가이드/기사 경비가 포함된 노옵션/노팁 행사로 여행의 품격을 높였습니다. 5성급 호텔 숙박과 두만강 뗏목 투어, 전신 마사지 특전이 제공됩니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Video Curation -->
+        <section id="video" class="py-16 bg-slate-900 border-t border-slate-800">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12 text-white">
+                    <span class="inline-block bg-white/20 text-white text-xs px-3 py-1 rounded-full font-bold mb-3 border border-white/30">DESTINATION INFO</span>
+                    <h2 class="text-3xl font-bold">🎬 한눈에 보는 여행지</h2>
+                    <p class="text-slate-400 text-sm mt-3">아름다운 백두산 천지의 모습을 고화질 영상으로 먼저 만나보세요.</p>
+                </div>
+                
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-slate-800 rounded-3xl overflow-hidden border border-slate-700 shadow-xl flex flex-col">
+                        <div class="aspect-video relative bg-black">
+                            <iframe class="w-full h-full absolute top-0 left-0" src="https://www.youtube.com/embed/MLKlDcraRJY?controls=1" title="Baekdu Mountain" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                        <div class="p-6 md:p-8 flex flex-col text-center">
+                            <h3 class="text-2xl font-bold text-blue-400 mb-4">⛰️ 영원의 호수, 백두산 4K 미리보기</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">민족의 영산 백두산의 웅장한 자태와 벅찬 감동을 선사하는 천지. 서파와 북파로 오르는 두 가지 다채로운 등정 코스의 생생함을 영상으로 확인하세요.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Flight Information -->
+        <section id="flight" class="py-12 bg-slate-50 border-t border-slate-200">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-8">
+                    <span class="text-slate-500 font-black tracking-widest text-xs uppercase">FLIGHT SCHEDULE</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">항공편 안내</h2>
+                    <p class="text-slate-500 text-sm mt-2">양양 국제공항에서 출발하는 편리한 특별 전세기 직항 노선입니다.</p>
+                </div>
+                <div class="max-w-4xl mx-auto mb-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-md p-6">
+                        <div class="flex flex-col md:flex-row gap-6 justify-center items-center">
+                            <div class="bg-[#f0f4ff] border border-blue-100 rounded-xl p-5 w-full md:w-1/2 text-center relative overflow-hidden">
+                                <span class="text-xs bg-[#004098] text-white px-3 py-1 rounded-full font-bold mb-3 inline-block">출국 7.4(토)</span>
+                                <p class="font-black text-xl text-slate-800 mb-1">티웨이항공 TW9657</p>
+                                <p class="text-slate-600 font-medium text-lg">양양 14:00 <i class="fa-solid fa-plane-departure text-blue-400 mx-2"></i> 연길 15:35</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 w-full md:w-1/2 text-center relative overflow-hidden">
+                                <span class="text-xs bg-slate-600 text-white px-3 py-1 rounded-full font-bold mb-3 inline-block">귀국 7.8(수)</span>
+                                <p class="font-black text-xl text-slate-800 mb-1">티웨이항공 TW9658</p>
+                                <p class="text-slate-600 font-medium text-lg">연길 16:35 <i class="fa-solid fa-plane-arrival text-slate-400 mx-2"></i> 양양 20:25</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-center text-slate-400 mt-4">* 수하물 15kg / 기내 10kg 제공. 전세기 특성상 항공사/공항 사정에 의해 시간이 변동될 수 있습니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 🌍 Overseas Widgets Section -->
+        <section id="widgets" class="py-16 bg-white border-t border-slate-200 overflow-hidden">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-10">
+                    <span class="text-[#004098] font-black tracking-widest text-xs uppercase">LOCAL INFO</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">출국 전 필수 현지 정보</h2>
+                    <p class="text-sm text-slate-500 mt-2">백두산 고산지대와 연길 시내의 기온 차이를 꼭 확인하세요!</p>
+                </div>
+
+                <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- 1. 날씨 & 옷차림 위젯 -->
+                    <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col lg:col-span-2">
+                        <h3 class="font-bold text-xl text-slate-800 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-cloud-sun text-blue-500"></i> 핵심 지역 7일 날씨 비교
+                        </h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4 flex-1">
+                            <div class="bg-white p-5 rounded-2xl border border-blue-100 shadow-sm flex flex-col">
+                                <h4 class="font-bold text-blue-700 text-md mb-3 flex items-center gap-2">
+                                    ⛰️ 이도백하(백두산) <span class="text-xs font-normal text-slate-400 border border-slate-200 px-2 py-0.5 rounded-full">고산 기후</span>
+                                </h4>
+                                <div id="weather-mt" class="flex overflow-x-auto lg:grid lg:grid-cols-7 pb-2 gap-2 custom-scrollbar">
+                                    <div class="flex items-center justify-center w-full h-24 text-slate-400 text-sm">날씨 정보를 불러오는 중...</div>
+                                </div>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm flex flex-col">
+                                <h4 class="font-bold text-emerald-700 text-md mb-3 flex items-center gap-2">
+                                    🌆 연길 (Yanji) <span class="text-xs font-normal text-slate-400 border border-slate-200 px-2 py-0.5 rounded-full">여름 기후</span>
+                                </h4>
+                                <div id="weather-yanji" class="flex overflow-x-auto lg:grid lg:grid-cols-7 pb-2 gap-2 custom-scrollbar">
+                                    <div class="flex items-center justify-center w-full h-24 text-slate-400 text-sm">날씨 정보를 불러오는 중...</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 text-sm text-slate-600 leading-relaxed shadow-sm mt-auto">
+                            <p class="font-bold text-[#004098] mb-1"><i class="fa-solid fa-shirt mr-1"></i> 현지기후/실내에어컨 반영 맞춤 옷차림</p>
+                            연길 시내는 무더운 여름철 기후지만, <strong>백두산 천지(해발 2,744m) 부근은 기온이 낮고 바람이 강하게 붑니다.</strong> 백두산 등정하시는 날을 위해 <strong>초겨울용 두툼한 바람막이나 경량 패딩, 등산용 모자</strong>를 캐리어에 반드시 챙겨주세요! 또한 식당이나 차량 내부 에어컨이 강할 수 있으니 얇은 가디건도 유용합니다.
+                        </div>
+                    </div>
+
+                    <!-- 2. 체감환율 위젯 -->
+                    <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                        <h3 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-calculator text-red-500"></i> 실시간 환율 계산기 (CNY ⇄ KRW)</h3>
+                        <div class="flex-1 flex flex-col justify-center items-center py-4">
+                            <div class="text-4xl font-black text-slate-800 mb-1" id="exchange-rate">-- 원</div>
+                            <div class="text-slate-500 font-medium text-sm mb-6">1 중국 위안(CNY) 당</div>
+                            
+                            <div class="w-full bg-white p-5 rounded-2xl border border-red-200 shadow-sm flex flex-col gap-4">
+                                <div class="flex justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
+                                    <span class="font-bold text-slate-600">위안 (CNY)</span>
+                                    <input type="number" id="cny-input" value="100" class="w-24 text-right bg-transparent outline-none font-black text-xl text-slate-800" oninput="updateCalculator()">
+                                </div>
+                                <div class="flex justify-center text-slate-300"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="flex justify-between items-center bg-red-50 p-3 rounded-lg border border-red-100">
+                                    <span class="font-bold text-red-700">원화 (KRW)</span>
+                                    <span class="font-black text-xl text-red-600" id="exchange-calc">-- 원</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 text-center mt-2">* 현찰 살 때 기준 송금 수수료 1.5%가 반영된 체감 환율입니다.</p>
+                    </div>
+
+                    <!-- 3. 현지 물가 5종 위젯 -->
+                    <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                        <h3 class="font-bold text-lg text-slate-800 mb-2 flex items-center gap-2"><i class="fa-solid fa-wallet text-amber-500"></i> 체감 물가 가이드 (5종)</h3>
+                        <p class="text-xs text-slate-500 mb-4">* 표기된 물가는 <strong>평균적인 관광지/매장 기준</strong>입니다.</p>
+                        <div class="flex-1 space-y-3" id="price-container">
+                            <!-- JS Rendered -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Map Section -->
+        <section id="map-section" class="py-12 bg-slate-50 border-t border-slate-200">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-8">
+                    <span class="text-[#004098] font-black tracking-widest text-xs uppercase">ROUTING MAP</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">현지 일자별 동선 안내</h2>
+                    <p class="text-slate-500 mt-2 text-sm">일자별 버튼을 클릭하여 백두산 등정 및 현지 이동 경로를 확인하세요.</p>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-2 mb-6 px-2">
+                    <button onclick="changeMapRoute('all')" class="map-btn active px-5 py-2 rounded-full border border-slate-300 bg-slate-800 text-white text-sm font-bold transition shadow-md">전체 여정</button>
+                    <button onclick="changeMapRoute('day1')" class="map-btn px-5 py-2 rounded-full border border-slate-300 bg-white text-slate-600 hover:bg-blue-50 text-sm font-bold transition">1일차</button>
+                    <button onclick="changeMapRoute('day2')" class="map-btn px-5 py-2 rounded-full border border-slate-300 bg-white text-slate-600 hover:bg-blue-50 text-sm font-bold transition">2일차</button>
+                    <button onclick="changeMapRoute('day3')" class="map-btn px-5 py-2 rounded-full border border-slate-300 bg-white text-slate-600 hover:bg-blue-50 text-sm font-bold transition">3일차</button>
+                    <button onclick="changeMapRoute('day4')" class="map-btn px-5 py-2 rounded-full border border-slate-300 bg-white text-slate-600 hover:bg-blue-50 text-sm font-bold transition">4일차</button>
+                    <button onclick="changeMapRoute('day5')" class="map-btn px-5 py-2 rounded-full border border-slate-300 bg-white text-slate-600 hover:bg-blue-50 text-sm font-bold transition">5일차</button>
+                </div>
+
+                <div class="max-w-5xl mx-auto border border-slate-200 rounded-2xl p-1 shadow-lg bg-white relative z-10">
+                    <div id="map"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 상세일정 -->
+        <section id="schedule" class="py-16 bg-white border-t border-slate-200">
+            <div class="container mx-auto px-4">
+                <div class="max-w-5xl mx-auto">
+                    <div class="text-center mb-10 relative">
+                        <span class="inline-block bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full font-bold shadow-sm mb-3">OFFICIAL ITINERARY</span>
+                        <h2 class="text-3xl font-bold text-slate-800">일자별 상세 일정표</h2>
+                        <p class="text-sm text-slate-500 mt-2">백두산 프리미엄 투어 회원님의 맞춤형 스케줄입니다.</p>
+                        
+                        <button onclick="window.print()" class="mt-6 md:mt-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold py-2.5 px-5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 mx-auto md:mx-0 active:scale-95 animate-pulse">
+                            <i class="fa-solid fa-print"></i> 일정표 인쇄하기
+                        </button>
+                    </div>
+
+                    <div class="flex overflow-x-auto no-scrollbar gap-2 mb-8 justify-start md:justify-center px-2 pb-2">
+                        <button class="tab-btn active shrink-0 px-6 py-3 rounded-2xl border-2 border-[#004098] bg-[#004098] text-white font-bold text-sm transition shadow-md" onclick="openTab(event, 'day1'); changeMapRoute('day1')">1일차 (7/4)</button>
+                        <button class="tab-btn shrink-0 px-6 py-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-500 font-bold text-sm transition hover:bg-blue-50" onclick="openTab(event, 'day2'); changeMapRoute('day2')">2일차 (7/5)</button>
+                        <button class="tab-btn shrink-0 px-6 py-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-500 font-bold text-sm transition hover:bg-blue-50" onclick="openTab(event, 'day3'); changeMapRoute('day3')">3일차 (7/6)</button>
+                        <button class="tab-btn shrink-0 px-6 py-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-500 font-bold text-sm transition hover:bg-blue-50" onclick="openTab(event, 'day4'); changeMapRoute('day4')">4일차 (7/7)</button>
+                        <button class="tab-btn shrink-0 px-6 py-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-500 font-bold text-sm transition hover:bg-blue-50" onclick="openTab(event, 'day5'); changeMapRoute('day5')">5일차 (7/8)</button>
+                    </div>
+
+                    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+                        
+                        <!-- Day 1 -->
+                        <div id="day1" class="tab-content animate-fade-in-up p-6 md:p-10">
+                            <h3 class="font-bold text-2xl text-slate-800 mb-6 border-b pb-4"><i class="fa-solid fa-plane-arrival text-[#004098] mr-2"></i> 연길 도착 및 이도백하 이동</h3>
+                            <div class="relative border-l-2 border-blue-200 ml-4 pl-8 space-y-8">
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-600 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">🛫 양양공항 2층 미팅 및 출발 (14:00 예정)</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">양양공항 2층 여행사 담당자 미팅(시간 미정) 후 탑승수속. 티웨이항공(TW9657)편을 이용하여 중국 연길로 향합니다.</p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-500 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">🛬 15:35 연길 국제공항 도착 & 환영 미팅</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">수하물 수취 후 출구에서 단독 가이드와 반갑게 미팅합니다. 전용 신형 차량 탑승.<br>
+                                    <span class="text-amber-600 font-bold text-xs">※ 특전: 웰컴 과일도시락 제공</span></p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-500 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">🚌 백두산 관문 이도백하 이동 (1시간 30분) 및 석식</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">백두산 등정을 위한 거점 도시인 이도백하로 이동합니다.<br>
+                                    ▶ 석식: 산천어 특식</p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-500 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">은도리 민속촌 야경 관람</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">먹거리와 볼거리를 한꺼번에 즐길 수 있는 은도리 민속촌에서 화려한 야경을 관람합니다.</p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-slate-800 ring-slate-200"></div>
+                                    <div class="bg-slate-800 text-white p-5 rounded-2xl shadow-lg mt-2 relative overflow-hidden">
+                                        <div class="absolute right-0 bottom-0 opacity-10 text-7xl"><i class="fa-solid fa-moon"></i></div>
+                                        <h4 class="font-bold text-lg text-amber-300 mb-2"><i class="fa-solid fa-bed mr-2"></i> 호텔 투숙 및 휴식</h4>
+                                        <p class="text-sm text-slate-200">▶ <strong>장백천지 / 산수천호텔 / 금수학 또는 동급 (5성급)</strong></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Day 2 -->
+                        <div id="day2" class="tab-content hidden animate-fade-in-up p-6 md:p-10">
+                            <h3 class="font-bold text-2xl text-slate-800 mb-6 border-b pb-4"><i class="fa-solid fa-leaf text-emerald-600 mr-2"></i> 대자연 금강대협곡 & 서파 천지 등정</h3>
+                            <div class="relative border-l-2 border-emerald-300 ml-4 pl-8 space-y-8">
+                                <div class="relative">
+                                    <div class="timeline-dot bg-emerald-500 ring-emerald-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">호텔 조식 후 서파로 이동 (1시간 30분)</h4>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-emerald-600 ring-emerald-200"></div>
+                                    <h4 class="font-bold text-xl text-emerald-700">🌿 백두산 서파(West Slope) 코스 투어</h4>
+                                    <p class="text-slate-700 font-medium text-sm mt-2 leading-relaxed bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+                                        • <strong>금강대협곡:</strong> 화산 활동이 만들어낸 대자연의 웅장한 그랜드 캐니언<br>
+                                        • <strong>서파 자율등정:</strong> 1,440여 개의 계단을 오르며 마주하는 탁 트인 천지의 장관<br>
+                                        • <strong>북한경계비 조망:</strong> 천지와 맞닿은 곳에서 역사적 경계 확인
+                                    </p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-emerald-500 ring-emerald-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">이도백하로 하산 (1시간 30분)</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                                        • <strong><span class="text-[#004098]">★특전:</span> 환상 5D 플라잉 장백산 관람</strong> (백두산의 사계와 명승지를 나는 듯한 체험)
+                                    </p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-slate-800 ring-slate-200"></div>
+                                    <div class="bg-slate-800 text-white p-5 rounded-2xl shadow-lg mt-2 relative overflow-hidden">
+                                        <div class="absolute right-0 bottom-0 opacity-10 text-7xl"><i class="fa-solid fa-moon"></i></div>
+                                        <h4 class="font-bold text-lg text-amber-300 mb-2">저녁 식사 및 연박</h4>
+                                        <p class="text-sm text-slate-200 mb-1">▶ 중식: 연변식 / 석식: 삼겹살 무제한</p>
+                                        <p class="text-sm text-slate-200">▶ <strong>장백천지 / 산수천호텔 / 금수학 또는 동급 (5성급)</strong> (연박)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Day 3 -->
+                        <div id="day3" class="tab-content hidden animate-fade-in-up p-6 md:p-10">
+                            <h3 class="font-bold text-2xl text-slate-800 mb-6 border-b pb-4"><i class="fa-solid fa-mountain text-[#004098] mr-2"></i> 장엄한 백두산 북파 등정</h3>
+                            <div class="relative border-l-2 border-blue-200 ml-4 pl-8 space-y-8">
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-500 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">호텔 조식 후 북파로 이동</h4>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-[#004098] ring-blue-200"></div>
+                                    <h4 class="font-bold text-xl text-[#004098]">⛰️ 백두산 북파(North Slope) 코스 투어</h4>
+                                    <p class="text-slate-700 font-medium text-sm mt-2 leading-relaxed bg-blue-50 p-4 rounded-xl border border-blue-100">
+                                        환보버스와 짚차를 번갈아 타고 민족의 영산 백두산을 등정합니다.<br><br>
+                                        • <strong>천문봉 & 천지:</strong> 짚차를 이용하여 등정 후 발밑으로 펼쳐지는 장엄한 호수 조망<br>
+                                        • <strong>장백폭포 지구:</strong> 웅장한 물줄기의 장백폭포 관광<br>
+                                        • <strong>백두산 온천지대:</strong> 화산의 숨결을 뿜어내는 자연 온천수 지대
+                                    </p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-500 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">하산 후 연길로 이동 (2시간 30분)</h4>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-500 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">💆‍♀️ <span class="text-purple-600">★특전:</span> 발+전신 마사지 (90분)</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">이틀간의 백두산 등정 피로를 덜어주는 시원한 90분 전신 마사지 체험. (※ 매너팁 별도)</p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-slate-800 ring-slate-200"></div>
+                                    <div class="bg-slate-800 text-white p-5 rounded-2xl shadow-lg mt-2 relative overflow-hidden">
+                                        <div class="absolute right-0 bottom-0 opacity-10 text-7xl"><i class="fa-solid fa-moon"></i></div>
+                                        <h4 class="font-bold text-lg text-amber-300 mb-2"><i class="fa-solid fa-utensils mr-2"></i> 연길 호텔 투숙</h4>
+                                        <p class="text-sm text-slate-200 mb-1">▶ 중식: 비빔밥(산내) / 석식: 양꼬치 무제한 + 맥주파티</p>
+                                        <p class="text-sm text-slate-200 mt-2">▶ <strong>숙소: 비암산 / 연변국제 호텔 또는 동급 (5성급)</strong></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Day 4 -->
+                        <div id="day4" class="tab-content hidden animate-fade-in-up p-6 md:p-10">
+                            <h3 class="font-bold text-2xl text-slate-800 mb-6 border-b pb-4"><i class="fa-solid fa-book-open-reader text-amber-600 mr-2"></i> 용정 항일 역사 및 연길 문화 탐방</h3>
+                            <div class="relative border-l-2 border-amber-200 ml-4 pl-8 space-y-8">
+                                <div class="relative">
+                                    <div class="timeline-dot bg-amber-500 ring-amber-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">호텔 조식 후 용정으로 이동</h4>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-amber-600 ring-amber-200"></div>
+                                    <h4 class="font-bold text-xl text-amber-700">🇰🇷 독립운동 발자취 탐방</h4>
+                                    <p class="text-slate-700 font-medium text-sm mt-2 leading-relaxed bg-amber-50 p-4 rounded-xl border border-amber-100">
+                                        • <strong>일송정 등정:</strong> 민족가곡 '선구자'에 등장하는 명소 (전동카 이용)<br>
+                                        • <strong>명동촌 방문:</strong> 독립문화 운동가들을 배출한 명동촌 (윤동주/송몽규 생가)<br>
+                                        • <strong>명동학교:</strong> 김약연 선생이 설립한 민족교육시설<br>
+                                        • <strong>역사 현장:</strong> 15만원 탈취사건 기념비, 해란강, 용문교, 용두레우물 조망<br>
+                                        • <strong>아픈 역사:</strong> 일본간도사령부, 일본죄증전시관
+                                    </p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-amber-500 ring-amber-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">연길 시내 이동 (30분) 및 투어</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                                        • <strong>연변박물관:</strong> 연길지역의 역사와 문화를 볼 수 있는 곳 (월요일 휴관)<br>
+                                        • <strong>부르하통하:</strong> 연길의 중심을 흐르는 강과 시민 휴식처 야경 관람<br>
+                                        • <strong>왕흥창 거리:</strong> 연변대학 앞 젊음의 핫플레이스 사진 스팟
+                                    </p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-slate-800 ring-slate-200"></div>
+                                    <div class="bg-slate-800 text-white p-5 rounded-2xl shadow-lg mt-2 relative overflow-hidden">
+                                        <div class="absolute right-0 bottom-0 opacity-10 text-7xl"><i class="fa-solid fa-moon"></i></div>
+                                        <h4 class="font-bold text-lg text-amber-300 mb-2">저녁 식사 및 연박</h4>
+                                        <p class="text-sm text-slate-200 mb-1">▶ 중식: 연변돌솥밥 / 석식: 샤브샤브</p>
+                                        <p class="text-sm text-slate-200">▶ <strong>비암산 / 연변국제 호텔 또는 동급 (5성급)</strong> (연박)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Day 5 -->
+                        <div id="day5" class="tab-content hidden animate-fade-in-up p-6 md:p-10">
+                            <h3 class="font-bold text-2xl text-slate-800 mb-6 border-b pb-4"><i class="fa-solid fa-plane-departure text-[#004098] mr-2"></i> 두만강 투어 및 귀국길</h3>
+                            <div class="relative border-l-2 border-blue-200 ml-4 pl-8 space-y-8">
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-500 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">호텔 조식 후 도문으로 이동 (1시간)</h4>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-500 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">🛶 도문 북한 경계 조망 투어</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100">
+                                        • <strong>두만강공원:</strong> 북한과 경계를 이루는 두만강 전경 감상<br>
+                                        • <strong><span class="text-[#004098]">★특전:</span> 두만강을 유람하는 뗏목 보트 투어 (포함)</strong><br>
+                                        • <strong>북한 조망:</strong> 북한과 육로로 연결되는 단교, 남양열차역 등 생생한 분단의 현장 시찰
+                                    </p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-500 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">연길 이동 (1시간) 및 중식</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">중식 후 연길 국제공항으로 이동하여 탑승 수속을 진행합니다.</p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-slate-800 ring-slate-200"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">🛫 16:35 연길 공항 출발</h4>
+                                    <p class="text-slate-600 text-sm mt-2">티웨이항공(TW9658)편에 탑승하여 귀국길에 오릅니다.</p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-slate-800 ring-slate-200"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">🛬 20:25 양양 국제공항 도착</h4>
+                                    <p class="text-slate-600 text-sm mt-2">수고하셨습니다. 백두산의 맑은 정기가 고객님의 일상에 가득하시길 바랍니다.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 🏨 Accommodation Section -->
+        <section id="accommodations" class="py-16 bg-slate-50 border-t border-slate-200 print:hidden">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <span class="text-emerald-700 font-black tracking-widest text-xs uppercase">ACCOMMODATION</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">프리미엄 숙소 안내</h2>
+                    <p class="text-sm text-slate-500 mt-2">장거리 투어의 피로를 녹여줄 전 일정 5성급 컨디션의 숙소입니다.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+                    <!-- Erdaobaihe Hotel -->
+                    <div class="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-lg hover:shadow-xl transition-shadow flex flex-col">
+                        <div class="h-64 overflow-hidden relative">
+                            <img src="https://images.openai.com/static-rsc-4/ydMNxxnUy5Nspo03YTDGgwPOPT-yEa0-SVWyShGTdnpBaEsrH8IyrISY6n2tKsvw_azcV4Ij0qreRuIrCRQyoCmwUTQepItzdtxDnn6Y1mPQOi3lSh-yQFQzPFnK10qo-nMe7l4W7rkoci_Ae-leSjyuwAvp-7ftoVQZ6F8akV8?purpose=inline" alt="Erdaobaihe Hotel" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500">
+                            <div class="absolute top-4 left-4 bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">이도백하 (1, 2일차)</div>
+                        </div>
+                        <div class="p-6 md:p-8 flex-1 flex flex-col">
+                            <h3 class="text-xl font-bold text-slate-800 mb-4">🏨 이도백하 5성급 호텔</h3>
+                            <ul class="space-y-3 text-sm text-slate-600 flex-1">
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-location-dot mt-1 text-amber-500"></i> <span><strong>위치:</strong> 백두산 북파 입구 도시 이도백하</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-star mt-1 text-amber-500"></i> <span><strong>등급:</strong> 5성급 (장백천지/산수천/금수학 중 배정)</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-hot-tub-person mt-1 text-amber-500"></i> <span><strong>특징:</strong> 고급스러운 객실 및 부대시설 제공</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Yanji Hotel -->
+                    <div class="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-lg hover:shadow-xl transition-shadow flex flex-col">
+                        <div class="h-64 overflow-hidden relative">
+                            <img src="https://images.openai.com/static-rsc-4/Een81k2TZbVICrZw_616lfozLl1KjoBs4mq3KRECgf71CrroBxuYqcNYb2auDgYkd4RtolOX4vjV4ev5P6Xij93BGOcF7uUPYlG0eu85IX22ItytjX8ZpA9aGMjSrY77V6REv9xbaD5Ul3accK_6QadKTt3wKh6Q2mAy2FLsEjE?purpose=inline" alt="Yanji Hotel" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500">
+                            <div class="absolute top-4 left-4 bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">연길 (3, 4일차)</div>
+                        </div>
+                        <div class="p-6 md:p-8 flex-1 flex flex-col">
+                            <h3 class="text-xl md:text-2xl font-bold text-slate-800 mb-4">🏨 연길 5성급 특급 호텔</h3>
+                            <ul class="space-y-3 text-sm text-slate-600 flex-1">
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-location-dot mt-1 text-emerald-500"></i> <span><strong>위치:</strong> 연길 (Yanji) 도심 및 주변</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-star mt-1 text-emerald-500"></i> <span><strong>등급:</strong> 5성급 (비암산 / 연변국제 호텔 중 배정)</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-spa mt-1 text-emerald-500"></i> <span><strong>특징:</strong> 연길 시내 및 인근 투어의 최적 접근성</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 🗣️ Survival Phrases Section -->
+        <section id="survival" class="py-16 bg-[#f0f4ff] border-t border-blue-100 print:hidden">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-10">
+                    <span class="text-[#004098] font-black tracking-widest text-xs uppercase">SURVIVAL PHRASES</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">원클릭 현지(중국어) 생존 회화</h2>
+                    <p class="text-slate-500 mt-2 text-sm">중국어를 몰라도 터치 한 번이면 끝! 상황에 맞는 버튼을 눌러 현지인에게 화면을 보여주세요.</p>
+                </div>
+                
+                <div class="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <button onclick="showPhrase('🍽️', '메뉴판 주세요', '请给我菜单', '칭 게이 워 차이딴')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">🍽️</span><span class="font-bold text-slate-700 text-sm">메뉴판 요청</span>
+                    </button>
+                    <button onclick="showPhrase('🌿', '고수 빼주세요 (매우 중요!)', '不要香菜', '부야오 샹차이')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">🌿</span><span class="font-bold text-slate-700 text-sm">고수 빼주세요</span>
+                    </button>
+                    <button onclick="showPhrase('💧', '얼음물 한 잔 주세요', '给我冰水', '게이 워 삥 슈웨이')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">💧</span><span class="font-bold text-slate-700 text-sm">얼음물 요청</span>
+                    </button>
+                    <button onclick="showPhrase('💳', '계산할게요 (빌지 주세요)', '买单', '마이딴')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">💳</span><span class="font-bold text-slate-700 text-sm">계산요청</span>
+                    </button>
+                    <button onclick="showPhrase('💰', '이거 얼마예요?', '多少钱？', '뚜어샤오 치엔?')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">💰</span><span class="font-bold text-slate-700 text-sm">가격문의</span>
+                    </button>
+                    <button onclick="showPhrase('💸', '너무 비싸요. 깎아주세요.', '太贵了, 便宜点吧', '타이 꾸이 러, 피엔이 띠엔 바')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">💸</span><span class="font-bold text-slate-700 text-sm">흥정하기</span>
+                    </button>
+                    <button onclick="showPhrase('👍', '정말 맛있어요!', '很好吃', '헌 하오츠')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">👍</span><span class="font-bold text-slate-700 text-sm">칭찬하기</span>
+                    </button>
+                    <button onclick="showPhrase('🚽', '화장실이 어디인가요?', '洗手间在哪里？', '시쇼우지앤 자이 나리?')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">🚽</span><span class="font-bold text-slate-700 text-sm">화장실 문의</span>
+                    </button>
+                    <button onclick="showPhrase('🙏', '감사합니다', '谢谢', '시에시에')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">🙏</span><span class="font-bold text-slate-700 text-sm">감사표현</span>
+                    </button>
+                    <button onclick="showPhrase('🚨', '도와주세요! 긴급상황입니다.', '救命！', '지우밍!')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-red-200 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">🚨</span><span class="font-bold text-red-600 text-sm">긴급도움</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Checklist & Memo Section -->
+        <section id="check" class="py-16 bg-white border-t border-slate-100">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-10">
+                    <span class="text-blue-600 font-black tracking-widest text-xs uppercase">PREPARE</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">출국 전 꼼꼼 체크 & 여행 메모</h2>
+                    <p class="text-sm text-slate-500 mt-2">입력하신 메모와 체크 내역은 본 기기에 자동 저장됩니다.</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+                    <!-- 체크리스트 -->
+                    <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200 shadow-sm">
+                        <h3 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-list-check text-blue-500"></i> 필수 준비물 체크리스트</h3>
+                        <div id="checklist-container" class="space-y-3 flex-1">
+                            <!-- JS Generated -->
+                        </div>
+                    </div>
+                    
+                    <!-- 여행 메모장 -->
+                    <div class="bg-amber-50 p-6 rounded-3xl border border-amber-200 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-lg text-amber-800 flex items-center gap-2"><i class="fa-solid fa-pen-clip text-amber-600"></i> 나의 여행 메모장</h3>
+                            <button onclick="clearMemo()" class="text-[10px] bg-white border border-amber-300 text-amber-700 px-2 py-1 rounded hover:bg-amber-100 transition">내용 지우기</button>
+                        </div>
+                        <textarea id="travel-memo" class="flex-1 w-full min-h-[250px] md:min-h-[auto] bg-white p-4 rounded-xl border border-amber-300 text-slate-700 resize-none overflow-y-auto focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-inner" placeholder="가이드 미팅 장소, 구입할 쇼핑 리스트, 여행 중 메모할 사항을 자유롭게 적어보세요."></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 🌿 ESG Dashboard -->
+        <section class="py-12 bg-[#0f342b] text-white border-t border-[#09201a] print:hidden">
+            <div class="container mx-auto px-4 text-center">
+                <span class="inline-block bg-[#164a3d] text-emerald-300 text-xs px-3 py-1 rounded-full font-bold shadow-sm mb-3 border border-[#1d604f]">
+                    <i class="fa-solid fa-leaf"></i> Eco-Friendly Tour
+                </span>
+                <h2 class="text-2xl font-bold mb-6">종이 없는 친환경 여행 실천</h2>
+                <div class="grid grid-cols-3 gap-4 max-w-3xl mx-auto mb-6">
+                    <div class="bg-[#164a3d] rounded-2xl p-4 border border-[#1d604f]">
+                        <h4 class="text-emerald-300 text-xs font-bold mb-1">종이 절감</h4>
+                        <p class="text-2xl font-black">8<span class="text-sm font-medium text-emerald-400 ml-1">장</span></p>
+                    </div>
+                    <div class="bg-[#164a3d] rounded-2xl p-4 border border-[#1d604f]">
+                        <h4 class="text-emerald-300 text-xs font-bold mb-1">탄소 배출 감소</h4>
+                        <p class="text-2xl font-black">38<span class="text-sm font-medium text-emerald-400 ml-1">g</span></p>
+                    </div>
+                    <div class="bg-[#164a3d] rounded-2xl p-4 border border-[#1d604f]">
+                        <h4 class="text-emerald-300 text-xs font-bold mb-1">물 절약</h4>
+                        <p class="text-2xl font-black">75<span class="text-sm font-medium text-emerald-400 ml-1">L</span></p>
+                    </div>
+                </div>
+                <p class="text-emerald-100 text-xs max-w-2xl mx-auto leading-relaxed">
+                    본 행사는 스마트 가이드북 도입을 통해 참여 인원 비례 약 2그루의 나무를 심는 효과를 거두었으며, 디지털 전환(DX)을 통한 공공부문 에너지 절약 실천의 모범 사례입니다.
+                </p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-[#f8f9fa] py-12 border-t border-slate-200 text-center">
+            <div class="container mx-auto px-4">
+                <div class="mb-6">
+                    <a href="http://tourmaker.kr" target="_blank" class="inline-block border border-slate-300 rounded-xl px-6 py-3 bg-white text-slate-700 font-bold hover:bg-slate-50 transition-all shadow-sm text-sm">
+                        <i class="fa-solid fa-home mr-1"></i> 투어메이커 공식 홈페이지
+                    </a>
+                </div>
+                <p class="text-[12px] text-[#6c757d] font-normal max-w-2xl mx-auto leading-relaxed text-center">
+                    [System Powered by TOURMAKER] 본 스마트 가이드북은 **VIP 고객님**의 기획과 투어메이커의 트래블 테크 기술 제휴로 제작되었습니다.
+                </p>
+                <p class="text-[10px] text-[#6c757d] mt-4">&copy; 2026 Tourmaker Inc. All rights reserved.</p>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- 🖨️ Print-Only Area (A4 규격 / 투어메이커 표준 결재 서류 폼) -->
+    <div id="print-area" class="hidden print:block w-full bg-white text-black py-2">
+        <div class="print-page-container">
+            <!-- Header -->
+            <div class="print-header">
+                <div class="logo">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgHfgIX70O5k6Anuo0UgALIdaG9jSga9auHu3uyz0uEirylGPAJnjN_qQbvEGMUvPqUQf_g9FMNUHRxlDcUBf4vZ3Mpy4TnA9WxbmzWYK11gt2zuy_Irl4wctNFjcjLyPo0GPXV792o_J7L9guRMuDfeC1gy7USwywjYbECZgzcsHybuGRRAXAnO1eNmP8/s320/logo.png" alt="투어메이커 로고">
+                </div>
+                <div class="doc-info">
+                    문서번호: TM-260704-BAEKDU
+                </div>
+            </div>
+
+            <!-- Title -->
+            <div class="print-title-section">
+                <h1>양양출발 백두산(서파+북파) 4박 5일 프리미엄 단독투어</h1>
+            </div>
+
+            <!-- Slim Overview -->
+            <div class="print-overview-slim">
+                <div class="print-overview-row">
+                    <div class="print-overview-item"><span class="label">행사기간</span> 2026. 07. 04 (토) ~ 07. 08 (수)</div>
+                    <div class="print-overview-item"><span class="label">이용항공</span> 티웨이항공 (TW9657/TW9658)</div>
+                </div>
+                <div class="print-overview-row">
+                    <div class="print-overview-item"><span class="label">행사조건</span> 전일정 단독 행사 (노옵션 / 노팁 / 5성급 호텔 숙박)</div>
+                </div>
+            </div>
+
+            <!-- Itinerary Table (11% / 75% / 14%) -->
+            <table class="print-table">
+                <thead>
+                    <tr>
+                        <th class="print-col-date">일자</th>
+                        <th class="print-col-desc">상세 탐방 일정 및 동선 점검</th>
+                        <th class="print-col-meal">식사</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Day 1 -->
+                    <tr class="print-day-divider">
+                        <td class="print-col-date"><strong>1일차</strong><br>7/4 (토)</td>
+                        <td class="print-col-desc">
+                            <div class="print-time-flow"><span class="print-time-tag">14:00</span> 양양 국제공항 2층 담당자 미팅 후 탑승 수속</div>
+                            <div class="print-time-flow"><span class="print-time-tag">15:35</span> 연길 국제공항 도착 및 현지 가이드 미팅</div>
+                            <ul class="print-desc-list">
+                                <li>전용 신형차량 탑승 후 이도백하로 이동 (1시간 30분) <span class="print-highlight">※ 웰컴 과일도시락 제공</span></li>
+                                <li>먹거리 볼거리 한꺼번에 즐길 수 있는 <span class="print-highlight">은도리 민속촌 야경 관람</span></li>
+                                <li>호텔 투숙 및 휴식</li>
+                            </ul>
+                            <hr class="print-hotel-divider">
+                            <div class="print-hotel-info">🏨 호텔 : 장백천지 / 산수천호텔 / 금수학 또는 동급 (5성급)</div>
+                        </td>
+                        <td class="print-col-meal">
+                            <div class="print-meal-wrapper">
+                                <div class="print-meal-simple"><strong>조:</strong><div class="print-meal-menu">-</div></div>
+                                <div class="print-meal-simple"><strong>중:</strong><div class="print-meal-menu">-</div></div>
+                                <div class="print-meal-simple"><strong>석:</strong><div class="print-meal-menu">산천어 특식</div></div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Day 2 -->
+                    <tr class="print-day-divider">
+                        <td class="print-col-date"><strong>2일차</strong><br>7/5 (일)</td>
+                        <td class="print-col-desc">
+                            <div class="print-time-flow"><span class="print-time-tag">오전</span> 호텔 조식 후 서파 산문으로 이동 (1시간 30분)</div>
+                            <ul class="print-desc-list">
+                                <li>화산활동이 만들어낸 대자연 <span class="print-highlight">금강대협곡</span> 관람</li>
+                                <li><span class="print-highlight">서파 자율등정(1440여계단)</span> 아름다운 천지 및 북한경계비 조망</li>
+                                <li>하산 후 이도백하로 이동 (1시간 30분)</li>
+                                <li><span class="print-highlight">★ 특전: 환상 5D 플라잉 장백산 관람</span></li>
+                            </ul>
+                            <hr class="print-hotel-divider">
+                            <div class="print-hotel-info">🏨 호텔 : 장백천지 / 산수천호텔 / 금수학 또는 동급 (연박)</div>
+                        </td>
+                        <td class="print-col-meal">
+                            <div class="print-meal-wrapper">
+                                <div class="print-meal-simple"><strong>조:</strong><div class="print-meal-menu">호텔식</div></div>
+                                <div class="print-meal-simple"><strong>중:</strong><div class="print-meal-menu">연변식</div></div>
+                                <div class="print-meal-simple"><strong>석:</strong><div class="print-meal-menu">삼겹살 무제한</div></div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Day 3 -->
+                    <tr class="print-day-divider">
+                        <td class="print-col-date"><strong>3일차</strong><br>7/6 (월)</td>
+                        <td class="print-col-desc">
+                            <div class="print-time-flow"><span class="print-time-tag">오전</span> 호텔 조식 후 북파로 이동</div>
+                            <ul class="print-desc-list">
+                                <li>환보버스와 짚차 이용, <span class="print-highlight">천문봉 등정 및 천지조망</span></li>
+                                <li><span class="print-highlight">장백폭포지구</span> 및 <span class="print-highlight">백두산 온천지대</span> 관광</li>
+                                <li>연길로 이동 (2시간 30분)</li>
+                                <li><span class="print-highlight">★ 특전: 여행의 피로를 덜어주는 발+전신마사지(90분) (매너팁 별도)</span></li>
+                                <li>호텔 투숙 및 휴식</li>
+                            </ul>
+                            <hr class="print-hotel-divider">
+                            <div class="print-hotel-info">🏨 호텔 : 비암산 / 연변국제 호텔 또는 동급 (5성급)</div>
+                        </td>
+                        <td class="print-col-meal">
+                            <div class="print-meal-wrapper">
+                                <div class="print-meal-simple"><strong>조:</strong><div class="print-meal-menu">호텔식</div></div>
+                                <div class="print-meal-simple"><strong>중:</strong><div class="print-meal-menu">비빔밥(산내)</div></div>
+                                <div class="print-meal-simple"><strong>석:</strong><div class="print-meal-menu">양꼬치 무제한<span class="print-meal-sub">(+맥주파티)</span></div></div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Day 4 -->
+                    <tr class="print-day-divider">
+                        <td class="print-col-date"><strong>4일차</strong><br>7/7 (화)</td>
+                        <td class="print-col-desc">
+                            <div class="print-time-flow"><span class="print-time-tag">오전</span> 호텔 조식 후 용정으로 이동</div>
+                            <ul class="print-desc-list">
+                                <li>민족가곡 선구자에 등장하는 <span class="print-highlight">일송정 등정(전동카)</span></li>
+                                <li>명동촌 이동, 독립문화 운동가들을 배출한 <span class="print-highlight">윤동주/송몽규 생가</span> 방문</li>
+                                <li>김약연 선생이 설립한 민족교육시설 <span class="print-highlight">명동학교</span> 방문</li>
+                                <li><span class="print-highlight">15만원 탈취사건 기념비</span>, 해란강, 용문교, 용두레우물 조망</li>
+                                <li><span class="print-highlight">일본간도사령부, 일본죄증전시관</span> 관광 및 연길 이동(30분)</li>
+                                <li><span class="print-highlight">연변박물관 (월요일 휴관)</span> 관람, 부르하통하 야경 조망, <span class="print-highlight">왕흥창 거리</span> 방문</li>
+                            </ul>
+                            <hr class="print-hotel-divider">
+                            <div class="print-hotel-info">🏨 호텔 : 비암산 / 연변국제 호텔 또는 동급 (연박)</div>
+                        </td>
+                        <td class="print-col-meal">
+                            <div class="print-meal-wrapper">
+                                <div class="print-meal-simple"><strong>조:</strong><div class="print-meal-menu">호텔식</div></div>
+                                <div class="print-meal-simple"><strong>중:</strong><div class="print-meal-menu">연변돌솥밥</div></div>
+                                <div class="print-meal-simple"><strong>석:</strong><div class="print-meal-menu">샤브샤브</div></div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Day 5 -->
+                    <tr class="print-day-divider">
+                        <td class="print-col-date"><strong>5일차</strong><br>7/8 (수)</td>
+                        <td class="print-col-desc">
+                            <div class="print-time-flow"><span class="print-time-tag">오전</span> 호텔 조식 후 도문으로 이동 (1시간)</div>
+                            <ul class="print-desc-list">
+                                <li>북한과 경계를 이루는 두만강 전경 관람: <span class="print-highlight">두만강공원</span></li>
+                                <li><span class="print-highlight">★ 특전: 두만강 유람 뗏목 보트 투어 (포함)</span></li>
+                                <li>단교, 남양열차역 등 북한 육로 연결망 조망</li>
+                                <li>연길 이동 후 중식 및 공항 탑승 수속</li>
+                            </ul>
+                            <div class="print-time-flow" style="margin-top: 8px;"><span class="print-time-tag">16:35</span> 연길 국제공항 출발 (TW9658)</div>
+                            <div class="print-time-flow"><span class="print-time-tag">20:25</span> 양양 국제공항 도착 후 수하물 수취 및 해산</div>
+                        </td>
+                        <td class="print-col-meal">
+                            <div class="print-meal-wrapper">
+                                <div class="print-meal-simple"><strong>조:</strong><div class="print-meal-menu">호텔식</div></div>
+                                <div class="print-meal-simple"><strong>중:</strong><div class="print-meal-menu">연변냉면<span class="print-meal-sub">(+꿔바로)</span></div></div>
+                                <div class="print-meal-simple"><strong>석:</strong><div class="print-meal-menu">-</div></div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="print-remarks">
+                ※ 상기 일정은 항공기 연발착 및 현지 기상 사정에 따라 다소 변경될 수 있습니다.<br>
+                ※ 전세기 특별약관이 적용되며 기사가이드팁 포함, 노옵션/노쇼핑 행사로 진행됩니다. (쇼핑점 2회 + 농산물 방문)<br>
+                ※ 중국 입국 시 여권 유효기간 6개월 이상 필수, 전자입국 신고서 사전 작성 요망.
+            </div>
+
+            <!-- Footer -->
+            <div class="print-footer-box">
+                <div class="print-manager-info">
+                    <div class="names">담당 및 진행 : 투어메이커</div>
+                    <div style="font-size: 11px; color:#64748b; margin-top: 4px;">[System Powered by TOURMAKER]</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 생존 회화 모달 -->
+    <div id="phrase-modal" class="fixed inset-0 bg-black/90 z-[9999] hidden flex-col items-center justify-center p-6" onclick="closePhrase()">
+        <button class="absolute top-6 right-6 text-white text-4xl font-bold">&times;</button>
+        <div class="text-center space-y-6 max-w-lg w-full bg-slate-900 border border-slate-700 p-8 rounded-3xl relative" onclick="event.stopPropagation()">
+            <div id="modal-emoji" class="text-7xl mb-2"></div>
+            <div id="modal-kr" class="text-white text-xl font-bold opacity-80"></div>
+            <div class="bg-blue-600 w-12 h-1 mx-auto rounded-full my-4"></div>
+            <div id="modal-local" class="text-yellow-400 font-black text-3xl md:text-5xl leading-tight tracking-widest break-keep"></div>
+            <div id="modal-pron" class="text-blue-300 text-lg mt-2 font-medium bg-blue-900/50 inline-block px-4 py-1 rounded-full"></div>
+            <div class="mt-8 pt-6 border-t border-slate-700 text-slate-400 text-sm animate-pulse">
+                <i class="fa-solid fa-mobile-screen-button text-xl block mb-2"></i> 현지인에게 이 화면을 보여주세요
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // --- 1. D-Day 및 행사 상태 로직 ---
+        const startDate = new Date('2026-07-04T00:00:00+09:00');
+        const endDate = new Date('2026-07-08T23:59:59+09:00');
+        const now = new Date();
+        const badge = document.getElementById('d-day-badge');
+        const heroText = document.getElementById('hero-status-text');
+
+        if(now < startDate) {
+            const diff = Math.ceil((startDate - now) / (1000*60*60*24));
+            badge.textContent = `D-${diff}`;
+            badge.className = "bg-[#004098] text-white text-[10px] px-2 py-0.5 rounded-full font-bold animate-pulse";
+        } else if (now >= startDate && now <= endDate) {
+            const currentDay = Math.floor((now - startDate) / (1000*60*60*24)) + 1;
+            badge.textContent = `📍 ${currentDay}일차 진행중`;
+            badge.className = "bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold animate-pulse";
+            if(heroText) heroText.innerHTML = `현재 <strong>프리미엄 투어 회원님</strong>의 <strong>${currentDay}일차</strong> 여정이 활기차게 진행되고 있습니다.`;
+        } else {
+            badge.textContent = "🏁 여정 종료";
+            badge.className = "bg-slate-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold";
+            if(heroText) heroText.innerHTML = "모든 여정이 종료되었습니다. 좋은 추억으로 오래 간직되길 바랍니다.";
+        }
+        badge.classList.remove('hidden');
+
+        // --- 2. 해외 위젯 ---
+        const fetchWeather = (lat, lon, containerId) => {
+            fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=Asia%2FShanghai`)
+                .then(res => res.json())
+                .then(data => {
+                    const container = document.getElementById(containerId);
+                    container.innerHTML = '';
+                    const wmoCodes = { 0:'☀️', 1:'🌤️', 2:'⛅', 3:'☁️', 45:'🌫️', 48:'🌫️', 51:'🌧️', 53:'🌧️', 55:'🌧️', 61:'🌧️', 63:'🌧️', 65:'🌧️', 80:'🌦️', 81:'🌦️', 82:'🌧️', 95:'🌩️' };
+                    
+                    data.daily.time.forEach((dateStr, idx) => {
+                        const code = data.daily.weathercode[idx];
+                        const max = Math.round(data.daily.temperature_2m_max[idx]);
+                        const min = Math.round(data.daily.temperature_2m_min[idx]);
+                        const emoji = wmoCodes[code] || '☁️';
+                        const d = new Date(dateStr);
+                        const dayName = ['일','월','화','수','목','금','토'][d.getDay()];
+                        
+                        container.innerHTML += `
+                            <div class="weather-item bg-slate-50 p-2 rounded-xl border border-slate-200 text-center shadow-sm min-w-[65px] lg:min-w-0">
+                                <div class="text-[10px] text-slate-500 font-bold mb-1">${d.getMonth()+1}/${d.getDate()}(${dayName})</div>
+                                <div class="text-2xl mb-1">${emoji}</div>
+                                <div class="text-xs font-bold text-slate-700">${max}° <span class="text-slate-400 font-normal">${min}°</span></div>
+                            </div>
+                        `;
+                    });
+                }).catch(() => { 
+                    document.getElementById(containerId).innerHTML = '<div class="text-xs text-slate-400 p-2">날씨 정보를 불러올 수 없습니다.</div>'; 
+                });
+        };
+
+        fetchWeather(42.42, 128.12, 'weather-mt'); 
+        fetchWeather(42.90, 129.50, 'weather-yanji'); 
+        
+        let krwPerCny = 190;
+        fetch('https://open.er-api.com/v6/latest/KRW')
+            .then(res => res.json())
+            .then(data => {
+                krwPerCny = (1 / data.rates.CNY) * 1.015;
+                document.getElementById('exchange-rate').textContent = krwPerCny.toFixed(2) + ' 원';
+                updateCalculator();
+
+                const items = [
+                    { name: '시내 카페 아이스 아메리카노', cny: 25, icon: '☕' },
+                    { name: '식당 칭따오/설화 맥주 (1병)', cny: 15, icon: '🍺' },
+                    { name: '양꼬치 (10개 기준)', cny: 40, icon: '🍢' },
+                    { name: '생수 (500ml 편의점)', cny: 3, icon: '💧' },
+                    { name: '연길 시내 택시 기본요금', cny: 6, icon: '🚕' }
+                ];
+                
+                const pCont = document.getElementById('price-container');
+                pCont.innerHTML = '';
+                items.forEach(item => {
+                    const krwPrice = Math.round(item.cny * krwPerCny);
+                    pCont.innerHTML += `
+                        <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">${item.icon}</span>
+                                <span class="font-bold text-sm text-slate-700">${item.name}</span>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-black text-amber-500 text-sm">${item.cny} CNY</div>
+                                <div class="text-[10px] text-slate-400 font-medium">약 ${krwPrice.toLocaleString()}원</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+        function updateCalculator() {
+            const cnyVal = Number(document.getElementById('cny-input').value) || 0;
+            const krwVal = Math.round(cnyVal * krwPerCny);
+            document.getElementById('exchange-calc').textContent = krwVal.toLocaleString() + ' 원';
+        }
+
+        // --- 3. 단일 모달 생존 회화 함수 ---
+        function showPhrase(emoji, kr, local, pron) {
+            document.getElementById('modal-emoji').textContent = emoji;
+            document.getElementById('modal-kr').textContent = kr;
+            document.getElementById('modal-local').textContent = local;
+            document.getElementById('modal-pron').textContent = `"${pron}"`;
+            document.getElementById('phrase-modal').style.display = 'flex';
+        }
+        function closePhrase() { document.getElementById('phrase-modal').style.display = 'none'; }
+
+        // --- 4. 탭 전환 기능 ---
+        function openTab(evt, tabId){
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active','bg-[#004098]','text-white','border-[#004098]','shadow-md');
+                btn.classList.add('bg-white','text-slate-500','border-slate-200');
+            });
+            document.getElementById(tabId)?.classList.remove('hidden');
+            if(evt) {
+                evt.currentTarget.classList.add('active','bg-[#004098]','text-white','border-[#004098]','shadow-md');
+                evt.currentTarget.classList.remove('bg-white','text-slate-500','border-slate-200');
+            }
+        }
+
+        // --- 5. 지도 5원칙 적용 (애니메이션 및 최적화) ---
+        let map;
+        let layerGroup;
+        
+        const spots = {
+            yny: { coords: [38.0611, 128.6667], name: "양양 국제공항", icon: "🛫" },
+            ynj: { coords: [42.8828, 129.4514], name: "연길 국제공항", icon: "🛬" },
+            eundori: { coords: [42.4200, 128.1200], name: "은도리 민속촌", icon: "🏮" },
+            erdao: { coords: [42.4300, 128.1250], name: "이도백하 (거점)", icon: "🏨" },
+            jinjiang: { coords: [42.0667, 127.9167], name: "금강대협곡", icon: "🏞️" },
+            west: { coords: [41.9800, 128.0000], name: "백두산 서파 천지", icon: "🌿" },
+            waterfall: { coords: [42.0500, 128.0600], name: "장백폭포 & 온천지대", icon: "💦" },
+            north: { coords: [42.0200, 128.0500], name: "백두산 북파 천지", icon: "⛰️" },
+            massage: { coords: [42.8900, 129.4800], name: "전신 마사지", icon: "💆" },
+            yongjeong: { coords: [42.7667, 129.4333], name: "용정 (일송정/해란강)", icon: "🇰🇷" },
+            myeongdong: { coords: [42.7400, 129.4100], name: "명동촌 (윤동주 생가)", icon: "📖" },
+            museum: { coords: [42.8950, 129.4900], name: "연변박물관", icon: "🏛️" },
+            burhatongha: { coords: [42.9000, 129.5000], name: "부르하통하 야경", icon: "🌉" },
+            wanghongchang: { coords: [42.9100, 129.5100], name: "왕흥창 거리", icon: "📸" },
+            tumen: { coords: [42.9640, 129.8450], name: "도문 두만강공원 (뗏목 체험)", icon: "🛶" }
+        };
+
+        const routes = {
+            all: { 
+                points: ['yny', 'ynj', 'eundori', 'erdao', 'jinjiang', 'west', 'waterfall', 'north', 'massage', 'yongjeong', 'myeongdong', 'museum', 'burhatongha', 'wanghongchang', 'tumen'],
+                lines: [
+                    { latlngs: [spots.yny.coords, spots.ynj.coords], color: '#ef4444' }, 
+                    { latlngs: [spots.ynj.coords, spots.eundori.coords], color: '#ef4444' },
+                    { latlngs: [spots.eundori.coords, spots.erdao.coords], color: '#ef4444' },
+                    { latlngs: [spots.erdao.coords, spots.jinjiang.coords], color: '#10b981' }, 
+                    { latlngs: [spots.jinjiang.coords, spots.west.coords], color: '#10b981' },
+                    { latlngs: [spots.west.coords, spots.erdao.coords], color: '#10b981' },
+                    { latlngs: [spots.erdao.coords, spots.waterfall.coords], color: '#3b82f6' }, 
+                    { latlngs: [spots.waterfall.coords, spots.north.coords], color: '#3b82f6' },
+                    { latlngs: [spots.north.coords, spots.massage.coords], color: '#3b82f6' },
+                    { latlngs: [spots.massage.coords, spots.yongjeong.coords], color: '#f59e0b' },
+                    { latlngs: [spots.yongjeong.coords, spots.myeongdong.coords], color: '#f59e0b' },
+                    { latlngs: [spots.myeongdong.coords, spots.museum.coords], color: '#f59e0b' },
+                    { latlngs: [spots.museum.coords, spots.burhatongha.coords], color: '#f59e0b' },
+                    { latlngs: [spots.burhatongha.coords, spots.wanghongchang.coords], color: '#f59e0b' },
+                    { latlngs: [spots.wanghongchang.coords, spots.tumen.coords], color: '#8b5cf6' }, 
+                    { latlngs: [spots.tumen.coords, spots.ynj.coords], color: '#8b5cf6' },
+                    { latlngs: [spots.ynj.coords, spots.yny.coords], color: '#8b5cf6' }
+                ]
+            },
+            day1: { 
+                points: ['yny', 'ynj', 'erdao', 'eundori'], 
+                lines: [
+                    { latlngs: [spots.yny.coords, spots.ynj.coords], color: '#ef4444' },
+                    { latlngs: [spots.ynj.coords, spots.erdao.coords], color: '#ef4444' },
+                    { latlngs: [spots.erdao.coords, spots.eundori.coords], color: '#ef4444' }
+                ] 
+            },
+            day2: { 
+                points: ['erdao', 'jinjiang', 'west'], 
+                lines: [
+                    { latlngs: [spots.erdao.coords, spots.jinjiang.coords], color: '#10b981' },
+                    { latlngs: [spots.jinjiang.coords, spots.west.coords], color: '#10b981' },
+                    { latlngs: [spots.west.coords, spots.erdao.coords], color: '#10b981' }
+                ] 
+            },
+            day3: { 
+                points: ['erdao', 'waterfall', 'north', 'massage'], 
+                lines: [
+                    { latlngs: [spots.erdao.coords, spots.waterfall.coords], color: '#3b82f6' },
+                    { latlngs: [spots.waterfall.coords, spots.north.coords], color: '#3b82f6' },
+                    { latlngs: [spots.north.coords, spots.massage.coords], color: '#3b82f6' }
+                ] 
+            },
+            day4: { 
+                points: ['massage', 'yongjeong', 'myeongdong', 'museum', 'burhatongha', 'wanghongchang'], 
+                lines: [
+                    { latlngs: [spots.massage.coords, spots.yongjeong.coords], color: '#f59e0b' },
+                    { latlngs: [spots.yongjeong.coords, spots.myeongdong.coords], color: '#f59e0b' },
+                    { latlngs: [spots.myeongdong.coords, spots.museum.coords], color: '#f59e0b' },
+                    { latlngs: [spots.museum.coords, spots.burhatongha.coords], color: '#f59e0b' },
+                    { latlngs: [spots.burhatongha.coords, spots.wanghongchang.coords], color: '#f59e0b' }
+                ] 
+            },
+            day5: { 
+                points: ['wanghongchang', 'tumen', 'ynj', 'yny'], 
+                lines: [
+                    { latlngs: [spots.wanghongchang.coords, spots.tumen.coords], color: '#8b5cf6' },
+                    { latlngs: [spots.tumen.coords, spots.ynj.coords], color: '#8b5cf6' },
+                    { latlngs: [spots.ynj.coords, spots.yny.coords], color: '#8b5cf6' }
+                ] 
+            }
+        };
+
+        function drawMap(routeKey) {
+            if (!map || !layerGroup) return;
+            layerGroup.clearLayers(); // 5원칙 4. 탭전환 시 clearLayers 필수
+            
+            const routeData = routes[routeKey];
+            let currentBounds = L.latLngBounds();
+
+            routeData.points.forEach((key, index) => {
+                const spot = spots[key];
+                if(spot) {
+                    // 5원칙 1. CSS 인라인 애니메이션
+                    const icon = L.divIcon({
+                        className: '',
+                        html: `<div style="font-size:26px; animation: popIn 0.5s forwards; animation-delay: ${index * 0.4}s; transform: scale(0); opacity: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">${spot.icon}</div>`,
+                        iconSize: [30, 30], iconAnchor: [15, 15]
+                    });
+                    const marker = L.marker(spot.coords, {icon: icon}).addTo(layerGroup);
+                    // 5원칙 5. hover 툴팁 지정
+                    marker.bindTooltip(spot.name, {direction: 'top', offset: [0, -10]});
+                    currentBounds.extend(spot.coords);
+                }
+            });
+
+            if(routeData.points.length > 0) {
+                map.fitBounds(currentBounds, { padding: [70, 70], maxZoom: 10 });
+                // 5원칙 2. 안정화 timeout
+                setTimeout(() => { 
+                    map.invalidateSize();
+                    
+                    // 5원칙 3. 라인 렌더링 및 애니메이션 
+                    routeData.lines.forEach((lineDef) => {
+                        const polyline = L.polyline(lineDef.latlngs, { color: lineDef.color, weight: 4, opacity: 0.8 }).addTo(layerGroup);
+                        const path = polyline.getElement();
+                        if (path) {
+                            const length = path.getTotalLength();
+                            path.style.transition = 'none';
+                            path.style.strokeDasharray = length + ' ' + length;
+                            path.style.strokeDashoffset = length;
+                            path.getBoundingClientRect(); // 강제 리플로우
+                            path.style.transition = 'stroke-dashoffset 2s ease-in-out';
+                            path.style.strokeDashoffset = '0';
+                        }
+                    });
+                }, 300);
+            }
+        }
+
+        function changeMapRoute(dayKey) {
+            document.querySelectorAll('.map-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-slate-800', 'text-white', 'shadow-md');
+                btn.classList.add('bg-white', 'text-slate-600');
+            });
+            const clickedBtn = document.querySelector(`.map-btn[onclick="changeMapRoute('${dayKey}')"]`);
+            if(clickedBtn){
+                clickedBtn.classList.add('active', 'bg-slate-800', 'text-white', 'shadow-md');
+                clickedBtn.classList.remove('bg-white', 'text-slate-600');
+            }
+            drawMap(dayKey);
+        }
+
+        function initMap(){
+            if(window.L && !map) {
+                map = L.map('map', { scrollWheelZoom: false });
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                    attribution: '&copy; OpenStreetMap', maxZoom: 18
+                }).addTo(map);
+                layerGroup = L.layerGroup().addTo(map);
+                drawMap('all');
+            }
+        }
+
+        const mapObserver = new IntersectionObserver((entries)=>{
+            if(entries[0].isIntersecting) { initMap(); mapObserver.disconnect(); }
+        }, { threshold: 0.1 });
+        mapObserver.observe(document.getElementById('map-section'));
+
+        // --- 6. 준비물 체크리스트 & 메모장 기능 ---
+        const checkItems = [
+            '여권 (만료일 6개월 이상 필수 확인)', 
+            '중국 단체(또는 개인) 비자 원본', 
+            '온라인 전자입국 신고서 사전 작성 캡처본',
+            '항공권 E-Ticket 및 행사 일정표', 
+            '★ 초겨울용 경량 패딩 / 두꺼운 바람막이 (천지 등정 시 필수)', 
+            '자외선 차단제, 선글라스, 등산용 모자', 
+            '개인 상비약 (지사제, 소화제, 멀미약 등)', 
+            '작은 우산 및 비옷 (변덕스러운 백두산 고산 기후 대비)'
+        ];
+        
+        const CHECK_KEY = 'tourmaker_baekdu_premium_0704_checklist';
+        const savedCheck = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}');
+        const cCont = document.getElementById('checklist-container');
+        
+        checkItems.forEach((item, idx) => {
+            const isChecked = savedCheck[`chk_${idx}`] ? 'checked' : '';
+            cCont.innerHTML += `
+                <label class="flex items-center gap-3 bg-white px-4 py-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-blue-50 transition">
+                    <input type="checkbox" id="chk_${idx}" ${isChecked} class="w-5 h-5 text-blue-600 rounded border-slate-300 focus:ring-blue-500" onchange="saveChecklist()">
+                    <span class="text-slate-700 text-sm font-medium break-keep leading-tight">${item}</span>
+                </label>
+            `;
+        });
+
+        function saveChecklist() {
+            const currentCheck = {};
+            checkItems.forEach((_, idx) => {
+                currentCheck[`chk_${idx}`] = document.getElementById(`chk_${idx}`).checked;
+            });
+            localStorage.setItem(CHECK_KEY, JSON.stringify(currentCheck));
+        }
+
+        const MEMO_KEY = 'tourmaker_baekdu_premium_0704_memo';
+        const memoEl = document.getElementById('travel-memo');
+        memoEl.value = localStorage.getItem(MEMO_KEY) || '';
+        
+        memoEl.addEventListener('input', () => {
+            localStorage.setItem(MEMO_KEY, memoEl.value);
+        });
+
+        function clearMemo() {
+            if(confirm("메모하신 내용을 모두 지우시겠습니까?")) {
+                memoEl.value = '';
+                localStorage.removeItem(MEMO_KEY);
+            }
+        }
+
+        // --- 7. 공유하기 기능 ---
+        function shareLink(){
+            if (navigator.share) {
+                navigator.share({ title: '[초대장] 백두산 4박 5일 프리미엄 단독투어', text: '맞춤 일정표와 필수 현지 정보를 확인하세요.', url: window.location.href }).catch(()=>{});
+            } else {
+                navigator.clipboard?.writeText(window.location.href).then(()=>alert('일정표 주소가 복사되었습니다.'));
+            }
+        }
+    </script>
+</body>
+</html>
